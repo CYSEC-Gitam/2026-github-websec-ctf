@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GitHub Notes</title>
+    <link rel="icon" type="image/x-icon" href="../logo.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #0d1117;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #f0f6fc;
+        }
+        .notepad-container {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            max-width: 800px;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .github-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            display: block;
+            border-radius: 50%;
+            padding: 0;
+            box-sizing: border-box;
+            object-fit: cover;
+        }
+        h1 {
+            color: #f0f6fc;
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .notepad-area {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 150px;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            border: none;
+            background: transparent;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            color: #f0f6fc;
+        }
+        textarea::placeholder {
+            color: #7d8590;
+        }
+        .save-btn {
+            margin-top: 15px;
+            background-color: #238636;
+            color: #ffffff;
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .save-btn:hover {
+            background-color: #2ea043;
+        }
+        .save-btn:active {
+            background-color: #1a7f37;
+        }
+        .save-message {
+            color: #3fb950;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="notepad-container">
+        <div class="header">
+            <img src="../logo.webp" alt="GitHub Logo" class="github-logo">
+            <h1>GitHub Notes</h1>
+        </div>
+        <form id="notepadForm">
+            <div class="notepad-area" id="notepadArea"></div>
+            <button type="submit" class="save-btn" id="saveBtn" style="display:none;">Save Note</button>
+        </form>
+        <p class="save-message" id="saveMsg" style="display:none;">✓ Note saved successfully!</p>
+    </div>
+    <script>
+        const x9f2a = "eyItMSI6IkdXU3t0aGlzX3dhc19icnV0YWx9IiwiMCI6IkFkbWluJ3Mgc2VjcmV0IHByb2plY3QgcGxhbnNcblxuUHJvamVjdCBBbHBoYSBEb2N1bWVudGF0aW9uOlxuaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2ZpbGUvZC8xQTJCM0M0RDVlNkY3RzhoOUkwSi92aWV3P3VzcD1zaGFyaW5nXG5cbk1lZXRpbmcgd2l0aCBzdGFrZWhvbGRlcnMgc2NoZWR1bGVkIGZvciBuZXh0IHdlZWsuXG5CdWRnZXQgYXBwcm92YWwgcGVuZGluZyBmcm9tIGZpbmFuY2UgZGVwYXJ0bWVudC4iLCIxIjoiVGhpbmdzIHRvIGNvbXBsZXRlIGJ5IHRoaXMgd2Vla2VuZDpcbi0gRmluaXNoIHByb2plY3QgZG9jdW1lbnRhdGlvblxuLSBTdWJtaXQgcXVhcnRlcmx5IHJlcG9ydFxuLSBSZXZpZXcgb3RoZXIgcHJvamVjdCBub3Rlc1xuXG5Ob3RlOiBNeSBjb2xsZWFndWVzIGFsc28gc3RvcmUgdGhlaXIgbm90ZXMgaW4gdGhpcyBzeXN0ZW0uIiwiMiI6Ik1lZXRpbmcgbm90ZXM6XG4tIERpc2N1c3MgcXVhcnRlcmx5IHJlc3VsdHNcbi0gUGxhbiB0ZWFtIGJ1aWxkaW5nIGV2ZW50XG4tIFJldmlldyBzZWN1cml0eSBwcm90b2NvbHNcblxuVGhlcmUncyBhIGJ1ZyBpbiB0aGlzIG5vdGVzIGFwcCAtIEkgY2FuIHNvbWV0aW1lcyBzZWUgb3RoZXIgcGVvcGxlJ3Mgbm90ZXMhIiwiMyI6IlBlcnNvbmFsIGRpYXJ5OlxuVG9kYXkgd2FzIGEgZ29vZCBkYXkuIEhhZCBjb2ZmZWUgd2l0aCBTYXJhaCBhbmQgZGlzY3Vzc2VkIHRoZSBuZXcgcHJvamVjdC5cblxuSSBub3RpY2VkIHRoYXQgc29tZSBlbXBsb3llZXMgaGF2ZSBuZWdhdGl2ZSBlbXBsb3llZSBJRHMuIFN0cmFuZ2UgZGF0YWJhc2UgZGVzaWduLi4uIiwiNCI6IlBhc3N3b3JkIHJlbWluZGVyczpcbi0gRW1haWw6IHVzZSBzdHJvbmcgcGFzc3dvcmRcbi0gQmFuazogY2hhbmdlIG1vbnRobHlcbi0gV29yazogdXBkYXRlIHF1YXJ0ZXJseVxuXG5JJ20gaW4gY2hhcmdlIG9mIG5vdGVzIDAgdGhyb3VnaCA1LiBFdmVyeW9uZSBlbHNlIGlzIG9uIHRoZWlyIHdheS4iLCI1IjoiVHJhdmVsIGl0aW5lcmFyeTpcbkZsaWdodDogQUExMjMgYXQgMjozMCBQTVxuSG90ZWw6IEdyYW5kIFBsYXphXG5WYWNhdGlvbjogRW50ZXJwcmlzZVxuXG5Xb25kZXIgaWYgdGhlIGFkbWluIGhhcyBhIG5vdGUgaW4gdGhlIHN5c3RlbSB0b28/In0=";
+        const b8c1k = JSON.parse(atob(x9f2a));
+
+        function q3z7m() {
+            const w5n2p = new URLSearchParams(window.location.search);
+            return w5n2p.has('id') ? w5n2p.get('id') : "1";
+        }
+
+        let j4r8v = q3z7m();
+        let h6y1t = b8c1k.hasOwnProperty(j4r8v) ? b8c1k[j4r8v] : "Notes lost.";
+
+        const l9u3s = document.getElementById('notepadArea');
+        const k2e5d = document.getElementById('saveBtn');
+        const m7i0a = document.getElementById('saveMsg');
+        const n1o6f = document.getElementById('notepadForm');
+
+        function p4w9g() {
+            if (j4r8v === "0") {
+                let r8x2c = h6y1t.replace(
+                    'https://drive.google.com/file/d/1A2B3C4D5e6F7G8h9I0J/view?usp=sharing',
+                    '<a href="https://i.imgflip.com/a6q7ow.jpg" target="_blank" style="color: #58a6ff; text-decoration: none;">https://drive.google.com/file/d/1A2B3C4D5e6F7G8h9I0J/view?usp=sharing</a>'
+                );
+                l9u3s.innerHTML = `<div style="font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 14px; color: #f0f6fc; white-space: pre-wrap;">${r8x2c}</div>`;
+                k2e5d.style.display = "none";
+            } else {
+                l9u3s.innerHTML = `<textarea name="notepad_content" id="notepad_content" placeholder="Start typing your notes...">${h6y1t}</textarea>`;
+                k2e5d.style.display = "inline-block";
+            }
+        }
+
+        function updateURL() {
+            const currentUrl = new URL(window.location);
+            if (!currentUrl.searchParams.has('id')) {
+                currentUrl.searchParams.set('id', j4r8v);
+                window.history.replaceState({}, '', currentUrl);
+            }
+        }
+
+        function init() {
+            updateURL();
+            p4w9g();
+        }
+
+        init();
+
+        n1o6f.addEventListener('submit', function(v3q8z) {
+            v3q8z.preventDefault();
+            if (j4r8v !== "0") {
+                const t5b7n = document.getElementById('notepad_content').value;
+                b8c1k[j4r8v] = t5b7n;
+                h6y1t = t5b7n;
+                m7i0a.style.display = "block";
+                setTimeout(() => m7i0a.style.display = "none", 1500);
+            }
+        });
+
+        setInterval(function() {
+            const currentId = q3z7m();
+            if (currentId !== j4r8v) {
+                j4r8v = currentId;
+                h6y1t = b8c1k.hasOwnProperty(j4r8v) ? b8c1k[j4r8v] : "Notes lost.";
+                p4w9g();
+            }
+        }, 500);
+
+        window.addEventListener('popstate', function() {
+            const newId = q3z7m();
+            if (newId !== j4r8v) {
+                j4r8v = newId;
+                h6y1t = b8c1k.hasOwnProperty(j4r8v) ? b8c1k[j4r8v] : "Notes lost.";
+                p4w9g();
+            }
+        });
+    </script>
+</body>
+</html>
